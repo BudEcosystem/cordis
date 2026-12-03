@@ -9,6 +9,7 @@ import { Fiber } from './fiber'
 export interface Context {
   [symbols.isolate]: Dict<symbol>
   [symbols.intercept]: Dict
+  [symbols.route]?: unknown
   /** @experimental */
   root: this
   baseUrl?: string
@@ -23,6 +24,20 @@ export class Context {
   static readonly filter: unique symbol = symbols.filter
   static readonly isolate: unique symbol = symbols.isolate
   static readonly intercept: unique symbol = symbols.intercept
+  /**
+   * The route of the listeners registered through this context: an opaque
+   * value read once at registration. A dispatch receiver exposing
+   * {@link Context.routes} is offered only unrouted listeners and the
+   * listeners routed to one of its keys.
+   */
+  static readonly route: unique symbol = symbols.route
+  /**
+   * A dispatch receiver method returning the route keys its
+   * {@link Context.filter} can admit. The filter still decides every offered
+   * listener; listeners routed to a key the method does not name are never
+   * offered.
+   */
+  static readonly routes: unique symbol = symbols.routes
 
   static is(value: any): value is Context {
     return !!value?.[Context.is as any]

@@ -58,6 +58,8 @@ export const symbols = {
   filter: Symbol.for('cordis.filter') as typeof Context.filter,
   isolate: Symbol.for('cordis.isolate') as typeof Context.isolate,
   intercept: Symbol.for('cordis.intercept') as typeof Context.intercept,
+  route: Symbol.for('cordis.route') as typeof Context.route,
+  routes: Symbol.for('cordis.routes') as typeof Context.routes,
 
   // service symbols
   init: Symbol.for('cordis.init') as typeof Service.init,
