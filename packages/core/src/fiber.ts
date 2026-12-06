@@ -412,6 +412,16 @@ export class Fiber {
     })
   }
 
+  /**
+   * Whether this fiber was disposed, or it or an ancestor is unloading: its
+   * effects are being or will be disposed, so work it holds will not continue.
+   * Read-only; a consumer uses it to tell a holder that is going from one that
+   * stays while a resource it holds is torn down.
+   */
+  get departing(): boolean {
+    return this._departing()
+  }
+
   /** Whether this fiber was disposed, or it or an ancestor is unloading. */
   private _departing(): boolean {
     for (let fiber: Fiber | undefined = this; fiber; fiber = fiber.parent.fiber === fiber ? undefined : fiber.parent.fiber) {

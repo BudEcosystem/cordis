@@ -34,3 +34,29 @@ describe('Fiber: disposal during startup', () => {
     await parent.dispose()
   })
 })
+
+describe('Fiber.departing', () => {
+  it('is false while a fiber and its ancestors are active, and true once it or an ancestor is going', async () => {
+    const { root } = setup()
+    let child!: Context
+    let held: Promise<void> | undefined
+    const parent = root.plugin((ctx: Context) => {
+      ctx.plugin((inner: Context) => {
+        child = inner
+        // The parent's unload waits for this effect, so the child is observed while its ancestor unloads.
+        inner.effect(() => () => held)
+      })
+    })
+    await sleep(10)
+    expect(child.fiber.departing).toBe(false)
+    expect(parent.departing).toBe(false)
+    let release!: () => void
+    held = new Promise<void>(resolve => { release = resolve })
+    const unloading = parent.dispose()
+    expect(parent.departing).toBe(true)
+    expect(child.fiber.departing).toBe(true)
+    release()
+    await unloading
+    expect(child.fiber.departing).toBe(true)
+  })
+})
